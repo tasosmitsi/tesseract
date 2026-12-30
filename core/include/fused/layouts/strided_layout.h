@@ -33,6 +33,7 @@ struct StridedLayout : StridedLayoutBase<StridedLayout<PadPolicy>, PadPolicy::Nu
 
     using PadPolicyType = PadPolicy;
 
+private:
     /**
      * @brief Compute strides from the padded dimensions, row-major.
      *
@@ -49,6 +50,7 @@ struct StridedLayout : StridedLayoutBase<StridedLayout<PadPolicy>, PadPolicy::Nu
         return result;
     }
 
+public:
     static constexpr Array<my_size_t, NumDims> LogicalDims = PadPolicy::LogicalDims;
     static constexpr Array<my_size_t, NumDims> Strides = computeStrides();
 

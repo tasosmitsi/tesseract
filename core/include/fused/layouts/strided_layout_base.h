@@ -13,9 +13,12 @@
  *   offset(c) = Base + sum_i c[i] * Strides[i]        0 <= c[i] < LogicalDims[i]
  *
  * The derived layout supplies four things: NumDims (as N), LogicalDims,
- * Strides and Base. Everything else is computed from those four, once, here and
- * in LayoutBase, so StridedLayout and every view layout in layout_adapters.h
- * answer the same questions the same way, in both directions.
+ * Strides and Base. Other classes read them, the bases through Derived:: and
+ * an adapter through its source, so all four are public. The helpers that
+ * compute them can be private. Everything else is computed from those four,
+ * once, here and in LayoutBase, so StridedLayout and every view layout in
+ * layout_adapters.h answer the same questions the same way, in both
+ * directions.
  *
  * Base is where the layout starts in the root buffer: 0 for a tensor, the
  * slice's starting offset for a slice, carried through by every other
@@ -32,8 +35,11 @@
 template <typename Derived, my_size_t N>
 struct StridedLayoutBase : LayoutBase<Derived, N>
 {
-    using LayoutBase<Derived, N>::LogicalSize;
+protected:
     using LayoutBase<Derived, N>::LogicalStrides;
+
+public:
+    using LayoutBase<Derived, N>::LogicalSize;
     using LayoutBase<Derived, N>::is_logical_index_in_bounds;
     using LayoutBase<Derived, N>::logical_coords_to_logical_flat;
 

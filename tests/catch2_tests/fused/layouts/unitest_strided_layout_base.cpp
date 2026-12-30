@@ -233,3 +233,15 @@ TEST_CASE("strided_layout_base: the reverse direction is constexpr", "[strided_l
     STATIC_REQUIRE(Padded::physical_flat_to_logical_flat(6) == 5);
     STATIC_REQUIRE(Transposed::physical_flat_to_logical_flat(5) == 3);
 }
+
+// StridedLayoutBase re-declares LogicalStrides with a using-declaration, and a
+// using-declaration takes the access of the section it sits in. Under public:
+// it would hand the array to every strided layout.
+
+template <typename L>
+concept ExposesLogicalStrides = requires { L::LogicalStrides; };
+
+TEST_CASE("strided_layout_base: LogicalStrides stays protected", "[strided_layout_base]")
+{
+    STATIC_REQUIRE_FALSE(ExposesLogicalStrides<Padded>);
+}

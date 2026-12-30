@@ -29,7 +29,7 @@
  *
  * Examples:
  *  T is a [3,5,2,4] double tensor
- *  
+ *
  *   SlicedLayout<T, Slice<0,1,1>, Slice<1,2,1>>  [1,1,2,4]  Strides [40,8,4,1]  Base 1*40 + 2*8 = 56
  *   SqueezedLayout<…, 0, 1>                      [2,4]      Strides [4,1]       Base 56
  *   SlicedLayout<…, Slice<0,1,1>>                [1,4]      Strides [4,1]       Base 56 + 1*4 = 60
@@ -169,6 +169,7 @@ struct SlicedLayout : StridedLayoutBase<SlicedLayout<Src, Slices...>, Src::NumDi
     // Per-slice bounds and extent checks, each naming its own Slice
     static_assert((detail::ValidateSlice<Src, Slices>::ok && ...));
 
+private:
     static constexpr Array<my_size_t, NumDims> computeLogicalDims() noexcept
     {
         Array<my_size_t, NumDims> result{};
@@ -186,6 +187,7 @@ struct SlicedLayout : StridedLayoutBase<SlicedLayout<Src, Slices...>, Src::NumDi
         return result;
     }
 
+public:
     static constexpr Array<my_size_t, NumDims> LogicalDims = computeLogicalDims();
     static constexpr Array<my_size_t, NumDims> Strides = computeStrides();
 
@@ -219,8 +221,11 @@ struct SqueezedLayout
     : StridedLayoutBase<SqueezedLayout<Src, Axes...>,
                         detail::squeezed_rank<Src::NumDims, sizeof...(Axes)>>
 {
+private:
     static constexpr my_size_t SourceNumDims = Src::NumDims;
     static constexpr my_size_t NumDropped = sizeof...(Axes);
+
+public:
     static constexpr my_size_t NumDims = detail::squeezed_rank<SourceNumDims, NumDropped>;
 
     static_assert(NumDropped > 0,
@@ -247,6 +252,7 @@ struct SqueezedLayout
                    ...),
                   "SqueezedLayout: only an axis of logical extent 1 can be dropped");
 
+private:
     static constexpr bool is_dropped(my_size_t axis) noexcept
     {
         return ((axis == Axes) || ...);
@@ -264,6 +270,7 @@ struct SqueezedLayout
         return result;
     }
 
+public:
     static constexpr Array<my_size_t, NumDims> LogicalDims = keep(false);
     static constexpr Array<my_size_t, NumDims> Strides = keep(true);
     static constexpr my_size_t Base = Src::Base;
@@ -296,6 +303,7 @@ struct PermutedLayout : StridedLayoutBase<PermutedLayout<Src, Perm...>, Src::Num
     static_assert(detail::max_or_zero<Perm...>() < NumDims,
                   "PermutedLayout: permutation index must be less than the source's number of dimensions");
 
+private:
     static constexpr Array<my_size_t, NumDims> reorder(bool strides) noexcept
     {
         constexpr my_size_t perm[] = {Perm...};
@@ -308,6 +316,7 @@ struct PermutedLayout : StridedLayoutBase<PermutedLayout<Src, Perm...>, Src::Num
         return result;
     }
 
+public:
     static constexpr Array<my_size_t, NumDims> LogicalDims = reorder(false);
     static constexpr Array<my_size_t, NumDims> Strides = reorder(true);
     static constexpr my_size_t Base = Src::Base;

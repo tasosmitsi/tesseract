@@ -14,6 +14,8 @@
  * StridedLayoutBase adds those.
  *
  * The derived layout supplies LogicalDims, and its number of dimensions as N.
+ * LogicalDims has to be public: this base reads it through Derived::, and a
+ * base class gets no special access to its child.
  *
  * @tparam Derived  The layout (CRTP)
  * @tparam N        Its number of dimensions
@@ -21,6 +23,7 @@
 template <typename Derived, my_size_t N>
 struct LayoutBase
 {
+private:
     static constexpr my_size_t computeLogicalSize() noexcept
     {
         my_size_t size = 1;
@@ -30,12 +33,6 @@ struct LayoutBase
         }
         return size;
     }
-
-    /**
-     * @brief Number of logical elements.
-     *
-     */
-    static constexpr my_size_t LogicalSize = computeLogicalSize();
 
     /**
      * @brief Compute logical strides for flat index decomposition.
@@ -53,12 +50,23 @@ struct LayoutBase
         return result;
     }
 
+public:
+    /**
+     * @brief Number of logical elements.
+     *
+     */
+    static constexpr my_size_t LogicalSize = computeLogicalSize();
+
+protected:
     /**
      * @brief Logical strides for flat index decomposition: row-major over LogicalDims.
      *
+     * Protected, since StridedLayoutBase reads it. Code outside the layouts
+     * calls logical_stride(i), which checks the index.
      */
     static constexpr Array<my_size_t, N> LogicalStrides = computeLogicalStrides();
 
+public:
     /**
      * @brief Get number of dimensions.
      *

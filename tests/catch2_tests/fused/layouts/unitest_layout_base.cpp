@@ -95,3 +95,20 @@ TEST_CASE("layout_base: LayoutDims reads the shape back as a raw array", "[layou
     REQUIRE(LayoutDims<Shape>::value[1] == 3);
     REQUIRE(LayoutDims<Shape>::value[2] == 4);
 }
+
+// ============================================================================
+// ACCESS
+// ============================================================================
+// LogicalStrides is protected. StridedLayoutBase reads it, and everything else
+// goes through logical_stride(i), which checks the index. A requires-expression
+// is false for a member it can't reach, so this is a plain compile-time check.
+
+template <typename L>
+concept ExposesLogicalStrides = requires { L::LogicalStrides; };
+
+TEST_CASE("layout_base: LogicalStrides is not public", "[layout_base]")
+{
+    using Shape = ShapeOnly<2, 3, 4>;
+
+    STATIC_REQUIRE_FALSE(ExposesLogicalStrides<Shape>);
+}
